@@ -1,126 +1,375 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+# Library Management API
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A RESTful Library Management API built with NestJS, TypeScript, Prisma ORM and PostgreSQL. The API provides authentication, role-based authorization, book management, genre management, searching, filtering and pagination.
 
-## Description
+## Features
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Role-based authorization (PATRON and LIBRARIAN).
+- Complete Book CRUD operations.
+- Complete Genre CRUD operations.
+- Book search by title and author.
+- Filter books by genre.
+- Pagination for book listings.
+- Request validation using class-validator.
+- PostgreSQL database integration using Prisma ORM.
+- CORS support.
 
-## Project setup
+## Technologies Used
 
-```bash
-$ npm install
+- Node.js
+- NestJS
+- TypeScript
+- PostgreSQL
+- Supabase (PostgreSQL hosting)
+- Prisma ORM
+- JWT (JSON Web Tokens)
+- Passport.js
+- bcrypt
+- class-validator
+- Postman
+
+## Project Structure
+
+```text
+api/
+├── docs/
+│   └── postman_collection.json
+├── prisma/
+│   ├── migrations/
+│   ├── schema.prisma
+│   └── seed.ts
+├── src/
+│   ├── auth/
+│   │   ├── dto/
+│   │   ├── auth.controller.ts
+│   │   ├── auth.service.ts
+│   │   ├── auth.module.ts
+│   │   ├── jwt.strategy.ts
+│   │   ├── jwt-auth.guard.ts
+│   │   ├── roles.decorator.ts
+│   │   └── roles.guard.ts
+│   ├── books/
+│   │   ├── dto/
+│   │   ├── books.controller.ts
+│   │   ├── books.service.ts
+│   │   └── books.module.ts
+│   ├── genres/
+│   │   ├── dto/
+│   │   ├── genres.controller.ts
+│   │   ├── genres.service.ts
+│   │   └── genres.module.ts
+│   ├── prisma/
+│   ├── app.module.ts
+│   └── main.ts
+├── .env.example
+├── prisma.config.ts
+└── package.json
 ```
 
-## Compile and run the project
+## Requirements
+
+Before running the project, make sure you have:
+
+- Node.js installed.
+- npm installed.
+- A PostgreSQL database (local PostgreSQL or Supabase).
+- Postman (optional, for API testing).
+
+## Installation
+
+Clone the repository:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+git clone https://github.com/M-charles-k/library-management.git
 ```
 
-## Run tests
+Navigate to the API directory:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cd library-management/api
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Install dependencies:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Environment Configuration
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+Create your environment file:
 
 ```bash
-$ npx @nestjs/observe link
+cp .env.example .env
 ```
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Configure the following variables in `.env`:
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+```env
+DATABASE_URL="your_postgresql_connection_string"
+JWT_SECRET="your_secure_random_secret"
+```
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Use your own PostgreSQL connection string and a securely generated JWT secret.
 
-## Resources
+**Important:** Never commit your `.env` file or expose database credentials and JWT secrets publicly.
 
-Check out a few resources that may come in handy when working with NestJS:
+## Database Setup
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Generate the Prisma Client:
 
-## Support
+```bash
+npx prisma generate
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Run database migrations:
 
-## Stay in touch
+```bash
+npx prisma migrate dev
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Seed the database, if the seed script is configured:
+
+```bash
+npx prisma db seed
+```
+
+The seed script provides sample genres and books for development and testing.
+
+## Running the Application
+
+Start the development server:
+
+```bash
+npm run start:dev
+```
+
+The API will be available at:
+
+```text
+http://localhost:3000
+```
+
+Build the application:
+
+```bash
+npm run build
+```
+
+Run the production build:
+
+```bash
+npm run start:prod
+```
+
+## Authentication and Authorization
+
+The API uses JWT authentication and role-based access control.
+
+### User Roles
+
+| Role | Permissions |
+|---|---|
+| PATRON | Access public book and genre endpoints |
+| LIBRARIAN | Create, update and delete books |
+
+### Register a User
+
+**POST** `/auth/register`
+
+Request body:
+
+```json
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "password": "TestPassword123!"
+}
+```
+
+New users are assigned the PATRON role by default.
+
+### Login
+
+**POST** `/auth/login`
+
+Request body:
+
+```json
+{
+  "email": "test@example.com",
+  "password": "TestPassword123!"
+}
+```
+
+A successful login returns a JWT access token.
+
+For protected endpoints, include the token in the request header:
+
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Only authorized LIBRARIAN users can create, update or delete books.
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a user |
+| POST | `/auth/login` | Authenticate a user |
+
+### Genres
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/genres` | Create a genre |
+| GET | `/genres` | Get all genres |
+| GET | `/genres/:id` | Get a genre by ID |
+| PATCH | `/genres/:id` | Update a genre |
+| DELETE | `/genres/:id` | Delete a genre |
+
+### Books
+
+| Method | Endpoint | Description | Access |
+|---|---|---|---|
+| POST | `/books` | Create a book | LIBRARIAN |
+| GET | `/books` | Get all books | Public |
+| GET | `/books/:id` | Get a book by ID | Public |
+| PATCH | `/books/:id` | Update a book | LIBRARIAN |
+| DELETE | `/books/:id` | Delete a book | LIBRARIAN |
+
+## Book Request Examples
+
+### Create a Book
+
+**POST** `/books`
+
+```json
+{
+  "title": "Learning NestJS",
+  "author": "Test Author",
+  "isbn": "9781234567890",
+  "totalCopies": 5,
+  "genreId": 1
+}
+```
+
+A valid librarian JWT is required.
+
+### Update a Book
+
+**PATCH** `/books/1`
+
+```json
+{
+  "title": "Updated Book Title",
+  "totalCopies": 10
+}
+```
+
+A valid librarian JWT is required.
+
+### Search Books
+
+Search by title or author:
+
+```text
+GET /books?search=programming
+```
+
+### Filter Books by Genre
+
+```text
+GET /books?genreId=1
+```
+
+### Pagination
+
+```text
+GET /books?page=1&limit=5
+```
+
+### Combine Search, Filtering and Pagination
+
+```text
+GET /books?genreId=1&search=programming&page=1&limit=5
+```
+
+The response includes the matching books and pagination metadata:
+
+```json
+{
+  "data": [],
+  "meta": {
+    "total": 0,
+    "page": 1,
+    "limit": 5,
+    "totalPages": 0
+  }
+}
+```
+
+## Request Validation
+
+The API uses `class-validator` and NestJS `ValidationPipe` to validate incoming request data.
+
+Invalid request bodies are rejected with a `400 Bad Request` response.
+
+Validation includes:
+
+- Required fields.
+- String and integer types.
+- Maximum string lengths.
+- Minimum values for numeric fields.
+- Valid email addresses.
+- Password length requirements.
+
+## Testing with Postman
+
+A Postman collection is included in:
+
+```text
+docs/postman_collection.json
+```
+
+To use it:
+
+1. Open Postman.
+2. Select Import.
+3. Choose the `postman_collection.json` file.
+4. Run the Login request to obtain a JWT.
+5. The collection saves the returned token automatically.
+6. Use the collection to test the available endpoints.
+
+The collection uses `http://localhost:3000` as its default base URL.
+
+## Running Tests
+
+Run unit tests:
+
+```bash
+npm run test
+```
+
+Run end-to-end tests:
+
+```bash
+npm run test:e2e
+```
+
+Run test coverage:
+
+```bash
+npm run test:cov
+```
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+This project is developed for educational purposes as part of the PLP Academy Software Engineering learning journey.
