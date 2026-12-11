@@ -10,7 +10,7 @@ import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
 import { UpdateBorrowRequestStatusDto } from './dto/update-borrow-request-status.dto';
 import { calculateFine } from './fine-calculator';
 
-const FINE_RATE_PER_DAY = 50;
+const FINE_RATE_PER_DAY = 10;
 const DEFAULT_BORROWING_DAYS = 14;
 
 @Injectable()
@@ -24,6 +24,8 @@ export class BorrowRequestsService {
       },
       select: {
         id: true,
+        title: true,
+        author: true,
       },
     });
 
@@ -33,13 +35,25 @@ export class BorrowRequestsService {
       );
     }
 
+    const now = new Date();
+    const dueDate = new Date(
+      now.getTime() +
+        DEFAULT_BORROWING_DAYS * 24 * 60 * 60 * 1000,
+    );
+
     return this.prisma.borrowRequest.create({
       data: {
         userId,
+        status: BorrowStatus.REQUESTED,
+        requestDate: now,
+        requestedAt: now,
+        dueDate,
         books: {
-          create: dto.bookIds.map((bookId) => ({
+          create: books.map((book) => ({
+            bookTitle: book.title,
+            bookAuthor: book.author,
             book: {
-              connect: { id: bookId },
+              connect: { id: book.id },
             },
           })),
         },
@@ -107,10 +121,29 @@ export class BorrowRequestsService {
     }
 
     const allowedTransitions: Record<BorrowStatus, BorrowStatus[]> = {
-      PENDING: [BorrowStatus.APPROVED, BorrowStatus.REJECTED],
-      APPROVED: [BorrowStatus.RETURNED],
-      REJECTED: [],
+      REQUESTED: [
+        BorrowStatus.APPROVED,
+        BorrowStatus.CANCELLED,
+      ],
+      PENDING: [
+        BorrowStatus.APPROVED,
+        BorrowStatus.REJECTED,
+      ],
+      APPROVED: [
+        BorrowStatus.BORROWED,
+        BorrowStatus.RETURNED,
+        BorrowStatus.CANCELLED,
+      ],
+      BORROWED: [
+        BorrowStatus.OVERDUE,
+        BorrowStatus.RETURNED,
+      ],
+      OVERDUE: [
+        BorrowStatus.RETURNED,
+      ],
       RETURNED: [],
+      CANCELLED: [],
+      REJECTED: [],
     };
 
     if (!allowedTransitions[request.status].includes(dto.status)) {
@@ -124,12 +157,16 @@ export class BorrowRequestsService {
     if (dto.status === BorrowStatus.APPROVED) {
       const dueDate = dto.dueDate
         ? new Date(dto.dueDate)
-        : new Date(
+        : request.dueDate ??
+          new Date(
             now.getTime() +
               DEFAULT_BORROWING_DAYS * 24 * 60 * 60 * 1000,
           );
 
-      if (dueDate.getTime() <= now.getTime()) {
+      if (
+        Number.isNaN(dueDate.getTime()) ||
+        dueDate.getTime() <= now.getTime()
+      ) {
         throw new BadRequestException(
           'The due date must be in the future.',
         );
@@ -158,11 +195,33 @@ export class BorrowRequestsService {
       });
     }
 
-    if (dto.status === BorrowStatus.REJECTED) {
+    if (dto.status === BorrowStatus.OVERDUE) {
+      if (!request.dueDate || now <= request.dueDate) {
+        throw new BadRequestException(
+          'A borrowing request can only be marked overdue after its due date.',
+        );
+      }
+    }
+
+    if (dto.status === BorrowStatus.RETURNED) {
+      if (!request.dueDate) {
+        throw new BadRequestException(
+          'This borrowing request has no due date.',
+        );
+      }
+
+      const fineAmount = calculateFine(
+        request.dueDate,
+        now,
+        FINE_RATE_PER_DAY,
+      );
+
       return this.prisma.borrowRequest.update({
         where: { id },
         data: {
-          status: BorrowStatus.REJECTED,
+          status: BorrowStatus.RETURNED,
+          returnDate: now,
+          fineAmount,
         },
         include: {
           user: {
@@ -181,24 +240,10 @@ export class BorrowRequestsService {
       });
     }
 
-    if (!request.dueDate) {
-      throw new BadRequestException(
-        'This borrowing request has no due date.',
-      );
-    }
-
-    const fineAmount = calculateFine(
-      request.dueDate,
-      now,
-      FINE_RATE_PER_DAY,
-    );
-
     return this.prisma.borrowRequest.update({
       where: { id },
       data: {
-        status: BorrowStatus.RETURNED,
-        returnDate: now,
-        fineAmount,
+        status: dto.status,
       },
       include: {
         user: {

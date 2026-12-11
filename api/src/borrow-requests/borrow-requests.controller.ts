@@ -58,10 +58,21 @@ export class BorrowRequestsController {
     return this.borrowRequestsService.findAll();
   }
 
-  @Patch(':id/status')
+  @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles('LIBRARIAN')
   updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateBorrowRequestStatusDto,
+  ) {
+    return this.borrowRequestsService.updateStatus(id, dto);
+  }
+
+  // Keep the existing route for backward compatibility.
+  @Patch(':id/status')
+  @UseGuards(RolesGuard)
+  @Roles('LIBRARIAN')
+  updateStatusLegacy(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateBorrowRequestStatusDto,
   ) {

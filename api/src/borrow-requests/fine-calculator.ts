@@ -1,10 +1,9 @@
-
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export function calculateFine(
   dueDate: Date,
   returnDate: Date,
-  ratePerDay: number,
+  ratePerDay = 10,
 ): number {
   if (
     Number.isNaN(dueDate.getTime()) ||

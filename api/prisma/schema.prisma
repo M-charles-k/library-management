@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -18,6 +17,10 @@ enum BorrowStatus {
   APPROVED
   REJECTED
   RETURNED
+  REQUESTED
+  BORROWED
+  OVERDUE
+  CANCELLED
 }
 
 enum BookingStatus {
@@ -26,15 +29,15 @@ enum BookingStatus {
 }
 
 model User {
-  id            Int            @id @default(autoincrement())
-  name          String
-  email         String         @unique
-  password      String
-  role          Role           @default(PATRON)
+  id             Int            @id @default(autoincrement())
+  name           String
+  email          String         @unique
+  password       String
+  role           Role           @default(PATRON)
   borrowRequests BorrowRequest[]
-  bookings      Booking[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  bookings       Booking[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 }
 
 model Genre {
@@ -57,7 +60,7 @@ model Book {
   genre           Genre               @relation(fields: [genreId], references: [id])
   borrowRequests  BorrowRequestBook[]
   createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
+  updatedAt      DateTime             @updatedAt
 
   @@index([genreId])
 }
@@ -67,7 +70,8 @@ model BorrowRequest {
   userId      Int
   user        User                @relation(fields: [userId], references: [id])
   books       BorrowRequestBook[]
-  status      BorrowStatus        @default(PENDING)
+  status      BorrowStatus        @default(REQUESTED)
+  requestDate DateTime            @default(now())
   requestedAt DateTime            @default(now())
   dueDate     DateTime?
   returnDate  DateTime?
@@ -82,6 +86,8 @@ model BorrowRequest {
 model BorrowRequestBook {
   borrowRequestId Int
   bookId          Int
+  bookTitle       String
+  bookAuthor      String
   borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
   book            Book          @relation(fields: [bookId], references: [id])
 
